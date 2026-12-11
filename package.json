@@ -1,0 +1,19 @@
+{
+  "name": "manyfans-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ManyFans (Electric Fan Store Website) — Full-stack retail storefront & admin console built from the Systems Analysis & Design report (HUST).",
+  "scripts": {
+    "install:all": "npm install --prefix server && npm install --prefix client",
+    "dev": "npx concurrently -k -n API,WEB -c blue,green \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "build": "npm run build --prefix client",
+    "start": "npm run start --prefix server",
+    "test": "npm test --prefix server",
+    "db:reset": "npm run db:reset --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

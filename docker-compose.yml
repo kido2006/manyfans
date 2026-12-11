@@ -1,0 +1,70 @@
+services:
+  # Optional MySQL 8 database pre-initialized with the exact 19-table schema (Section 4.3.2)
+  mysql:
+    image: mysql:8.4
+    container_name: manyfans-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-manyfans_store}
+      MYSQL_USER: ${MYSQL_USER:-manyfans}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change-me-strong-password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-me-root-password}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./server/db/mysql_schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: manyfans-api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 4000
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:8080}
+      JWT_SECRET: ${JWT_SECRET:-replace-with-secure-random-secret}
+      SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-72}
+      SQLITE_PATH: /app/data/manyfans.sqlite
+      ENABLE_DEV_SANDBOX: ${ENABLE_DEV_SANDBOX:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-ManyFans Store <no-reply@manyfans.vn>}
+    ports:
+      - "4000:4000"
+    volumes:
+      - api_data:/app/data
+      - api_uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  web:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: manyfans-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+
+volumes:
+  mysql_data:
+  api_data:
+  api_uploads:
