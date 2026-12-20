@@ -22,4 +22,4 @@ services:
       - key: ALLOW_PAGES_DEV
         value: "true"
       - key: CLIENT_URL
-        value: https://manyfans.pages.dev
+        value: https://manyfans-2ra.pages.dev
