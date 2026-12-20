@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ExternalLink, FileText, CheckCircle2, AlertTriangle } from 'lucide-react';
-import { apiFetch, ApiError } from '../../lib/api';
+import { apiFetch, ApiError, resolveAssetUrl } from '../../lib/api';
 import { ReturnCase } from '../../types';
 import { formatDate, formatDateTime, formatVnd } from '../../lib/format';
 import { useStore } from '../../context/StoreContext';
@@ -284,7 +284,7 @@ export function ReturnsPage() {
                           ev.url ? (
                             <a
                               key={i}
-                              href={ev.url}
+                              href={resolveAssetUrl(ev.url)}
                               target="_blank"
                               rel="noreferrer"
                               className="inline-flex items-center gap-1 rounded-md bg-white border border-blue-200 px-2 py-1 text-[11px] font-mono text-[#0066FF] hover:bg-blue-50"

@@ -9,6 +9,20 @@ import { AppError } from './utils/errors.js';
 
 export function createApp() {
   const app = express();
+  app.set('trust proxy', 1);
+
+  const explicitOrigins = new Set(
+    [
+      ...String(config.clientUrl || '')
+        .split(',')
+        .map((s) => s.trim().replace(/\/+$/, ''))
+        .filter(Boolean),
+      'http://localhost:5173',
+      'http://127.0.0.1:5173',
+      'http://localhost:4173',
+      'http://127.0.0.1:4000',
+    ]
+  );
 
   app.use(
     helmet({
@@ -18,7 +32,25 @@ export function createApp() {
   );
   app.use(
     cors({
-      origin: [config.clientUrl, 'http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:4173'],
+      origin: (origin, cb) => {
+        if (!origin) return cb(null, true);
+        const clean = origin.replace(/\/+$/, '');
+        if (explicitOrigins.has(clean)) return cb(null, true);
+        // Allow Cloudflare Pages production & preview deployments (*.pages.dev)
+        if (
+          process.env.ALLOW_PAGES_DEV !== 'false' &&
+          /^https:\/\/[a-z0-9-]+\.pages\.dev$/i.test(clean)
+        ) {
+          return cb(null, true);
+        }
+        if (
+          process.env.ALLOW_PAGES_DEV !== 'false' &&
+          /^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.pages\.dev$/i.test(clean)
+        ) {
+          return cb(null, true);
+        }
+        return cb(null, false);
+      },
       credentials: true,
     })
   );

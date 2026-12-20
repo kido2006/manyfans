@@ -51,6 +51,8 @@ export function HomePage() {
 
   const [models, setModels] = useState<FanModel[]>([]);
   const [loading, setLoading] = useState(true);
+  const [slowWake, setSlowWake] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [activeTab, setActiveTab] = useState('All');
   const [sort, setSort] = useState('featured');
@@ -65,6 +67,8 @@ export function HomePage() {
 
   const loadFans = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
+    const wakeTimer = setTimeout(() => setSlowWake(true), 3500);
     try {
       const params = new URLSearchParams();
       if (search.trim()) params.set('q', search.trim());
@@ -91,7 +95,11 @@ export function HomePage() {
         }
         return next;
       });
+    } catch {
+      setLoadError('Unable to reach the ManyFans API server. If hosted on a free tier, it may still be waking up.');
     } finally {
+      clearTimeout(wakeTimer);
+      setSlowWake(false);
       setLoading(false);
     }
   }, [search, activeTab, sort, filters]);
@@ -310,13 +318,30 @@ export function HomePage() {
 
         {/* Product Grid */}
         {loading ? (
-          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3].map((k) => (
-              <div
-                key={k}
-                className="h-[420px] rounded-2xl border border-neutral-200/80 bg-neutral-50 animate-pulse"
-              />
-            ))}
+          <div className="mt-8 space-y-4">
+            {slowWake && (
+              <div className="rounded-xl border border-blue-100 bg-blue-50/70 px-4 py-3 text-center text-xs font-medium text-[#0066FF]">
+                Waking up ManyFans API server (free hosting cold start takes ~30–45 seconds on first visit)...
+              </div>
+            )}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[1, 2, 3].map((k) => (
+                <div
+                  key={k}
+                  className="h-[420px] rounded-2xl border border-neutral-200/80 bg-neutral-50 animate-pulse"
+                />
+              ))}
+            </div>
+          </div>
+        ) : loadError ? (
+          <div className="mt-8 rounded-2xl border border-amber-200 bg-amber-50/70 py-14 text-center px-6">
+            <p className="text-sm font-semibold text-amber-950">{loadError}</p>
+            <button
+              onClick={loadFans}
+              className="mt-4 rounded-xl bg-neutral-950 px-5 py-2.5 text-xs font-semibold text-white hover:bg-neutral-800"
+            >
+              Retry loading catalogue
+            </button>
           </div>
         ) : models.length === 0 ? (
           <div className="mt-8 rounded-2xl border border-dashed border-neutral-200 bg-neutral-50/70 py-16 text-center px-6">

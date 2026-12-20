@@ -1,5 +1,23 @@
 const TOKEN_KEY = 'manyfans_auth_token';
 
+export const API_BASE = ((import.meta.env.VITE_API_URL as string | undefined) || '')
+  .trim()
+  .replace(/\/+$/, '');
+
+export function resolveApiUrl(path: string): string {
+  const normalized = path.startsWith('/api') ? path : `/api${path.startsWith('/') ? '' : '/'}${path}`;
+  return API_BASE ? `${API_BASE}${normalized}` : normalized;
+}
+
+export function resolveAssetUrl(path: string | undefined | null): string {
+  if (!path) return '';
+  if (/^https?:\/\//i.test(path)) return path;
+  if (path.startsWith('/uploads/') && API_BASE) {
+    return `${API_BASE}${path}`;
+  }
+  return path;
+}
+
 export function getStoredToken(): string | null {
   try {
     return localStorage.getItem(TOKEN_KEY);
@@ -48,7 +66,7 @@ export async function apiFetch<T = unknown>(
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const res = await fetch(path.startsWith('/api') ? path : `/api${path}`, {
+  const res = await fetch(resolveApiUrl(path), {
     ...options,
     headers,
   });
@@ -82,7 +100,7 @@ export async function apiFetch<T = unknown>(
 
 export async function downloadAuthorizedCsv(path: string, fallbackFilename: string) {
   const token = getStoredToken();
-  const res = await fetch(path.startsWith('/api') ? path : `/api${path}`, {
+  const res = await fetch(resolveApiUrl(path), {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
   if (!res.ok) {
