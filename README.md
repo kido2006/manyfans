@@ -2,6 +2,13 @@
 
 Full-stack retail storefront and administrator console built directly from **`ManyFans_Design_Report_Updated.docx`** (HUST — Systems Analysis & Design).
 
+## Live Demo
+
+- **Frontend (Cloudflare Pages):** https://manyfans-2ra.pages.dev
+- **Backend API (Render):** https://manyfans-api.onrender.com (Health check: https://manyfans-api.onrender.com/api/health)
+
+> **Note:** The backend runs on Render's free tier and spins down after 15 minutes of inactivity. The first visit after idle may take ~25–45 seconds to wake up; subsequent requests respond immediately.
+
 ## Highlights
 - **19/19 Primary Use Cases + S1 & S2** implemented end-to-end (`U1–U5`, `C1–C7`, `A1–A7`, `S1`, `S2`).
 - **30/30 UI Screens** from Section 4.4 matching the architectural Swiss-minimalist ManyFans design system (using the actual extracted hero & product photography, plus working `VI | EN` switch).
@@ -18,7 +25,7 @@ Full-stack retail storefront and administrator console built directly from **`Ma
 > Requires **Node.js >= 22.13** (verified on Node v24.15.0).
 
 ```bash
-# 1. Install dependencies (already installed if built by assistant)
+# 1. Install dependencies
 npm install
 npm run install:all
 
@@ -68,9 +75,14 @@ npm run db:reset   # Wipe & re-seed local SQLite database
 | **A6** | Versioned store policies (preserve order snapshots) | `/api/admin/policies` | `/admin/policies` |
 | **A7** | Sales, refunds, orders-by-status & stock reports + CSV | `/api/admin/reports*` | `/admin/reports` |
 
-## Deployment Guide *(Ready — Stopped Before Execution)*
+## Deployment
 
-All production artifacts are prepared (`docker-compose.yml`, `server/Dockerfile`, `client/Dockerfile`, `client/nginx.conf`, `.env.example`, `server/db/mysql_schema.sql`). When you are ready to deploy:
+### Cloud Deployment (Active)
+- **Frontend:** Deployed on **Cloudflare Pages** (`Root directory: client`, `Build command: npm run build`, `Output directory: dist`, `VITE_API_URL=https://manyfans-api.onrender.com`) → https://manyfans-2ra.pages.dev
+- **Backend API:** Deployed on **Render** via `render.yaml` (`Docker`, `Root directory: server`, health check `/api/health`) → https://manyfans-api.onrender.com
+
+### Self-Hosted Docker Compose
+All container artifacts are also included (`docker-compose.yml`, `server/Dockerfile`, `client/Dockerfile`, `client/nginx.conf`, `.env.example`, `server/db/mysql_schema.sql`):
 
 1. Copy `.env.example` to `.env` and fill strong production secrets:
    - `JWT_SECRET` (minimum 32 random chars)
